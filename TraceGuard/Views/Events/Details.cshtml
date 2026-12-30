@@ -1,0 +1,34 @@
+﻿@model TraceGuard.Models.SecurityEvent
+@{
+    ViewData["Title"] = $"Événement {Model.Id}";
+}
+
+<h1 class="h3 mb-3">Événement n° @Model.Id</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Date (UTC)</dt>
+    <dd class="col-sm-9">@Model.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+
+    <dt class="col-sm-3">Source</dt>
+    <dd class="col-sm-9">@Model.LogSource.Name</dd>
+
+    <dt class="col-sm-3">Type</dt>
+    <dd class="col-sm-9">@Model.EventType</dd>
+
+    <dt class="col-sm-3">Adresse IP</dt>
+    <dd class="col-sm-9">@(Model.SourceIp ?? "-")</dd>
+
+    <dt class="col-sm-3">Utilisateur</dt>
+    <dd class="col-sm-9">@(Model.UserName ?? "-")</dd>
+
+    <dt class="col-sm-3">Message</dt>
+    <dd class="col-sm-9">@Model.Message</dd>
+
+    <dt class="col-sm-3">Importé le (UTC)</dt>
+    <dd class="col-sm-9">@Model.ImportedAt.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+</dl>
+
+<h2 class="h6">Données brutes</h2>
+<pre class="border rounded p-3 bg-light">@Model.RawData</pre>
+
+<button type="button" class="btn btn-secondary" onclick="history.back()">Retour à la liste</button>

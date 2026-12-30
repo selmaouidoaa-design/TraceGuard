@@ -1,0 +1,77 @@
+﻿@model TraceGuard.ViewModels.AlertDetailsViewModel
+@using TraceGuard.ViewModels
+@{
+    ViewData["Title"] = "Alerte #" + Model.Id;
+}
+
+<p><a asp-action="Index">&larr; Retour aux alertes</a></p>
+
+<h1 class="h3">@Model.Title</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Gravité</dt>
+    <dd class="col-sm-9"><span class="badge @SeverityBadge.CssClass(Model.Severity)">@Model.Severity</span></dd>
+
+    <dt class="col-sm-3">Score de risque</dt>
+    <dd class="col-sm-9">@Model.RiskScore / 100</dd>
+
+    <dt class="col-sm-3">Règle</dt>
+    <dd class="col-sm-9">@Model.RuleName</dd>
+
+    <dt class="col-sm-3">Créée le (UTC)</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+
+    <dt class="col-sm-3">Incident</dt>
+    <dd class="col-sm-9">
+        @if (Model.IncidentId.HasValue)
+        {
+            <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.IncidentId.Value">Incident #@Model.IncidentId.Value</a>
+        }
+        else
+        {
+            <form asp-controller="Incidents" asp-action="CreateFromAlert" method="post" class="d-inline">
+                <input type="hidden" name="alertId" value="@Model.Id" />
+                <button type="submit" class="btn btn-sm btn-outline-primary">Créer un incident</button>
+            </form>
+        }
+    </dd>
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+</dl>
+
+<h2 class="h5">Événements liés (@Model.Events.Count)</h2>
+
+@if (Model.Events.Count == 0)
+{
+    <div class="alert alert-secondary">Aucun événement lié à cette alerte.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Date (UTC)</th>
+                    <th>Type</th>
+                    <th>IP source</th>
+                    <th>Utilisateur</th>
+                    <th>Source</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Events)
+                {
+                    <tr>
+                        <td>@e.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@e.EventType</td>
+                        <td>@e.SourceIp</td>
+                        <td>@e.UserName</td>
+                        <td>@e.SourceName</td>
+                        <td>@e.Message</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

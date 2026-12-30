@@ -1,0 +1,77 @@
+﻿@model List<TraceGuard.Models.DetectionRule>
+@{
+    ViewData["Title"] = "Règles de détection";
+    var isAdmin = User.IsInRole(TraceGuard.Models.AppRoles.Administrator);
+}
+
+@functions {
+    static string SeverityBadge(TraceGuard.Models.Severity severity) => severity switch
+    {
+        TraceGuard.Models.Severity.Critical => "bg-danger",
+        TraceGuard.Models.Severity.High => "bg-warning text-dark",
+        TraceGuard.Models.Severity.Medium => "bg-info text-dark",
+        _ => "bg-secondary"
+    };
+}
+
+<h1 class="h3 mb-3">Règles de détection</h1>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Type</th>
+                <th>Gravité</th>
+                <th>Seuil</th>
+                <th>Fenêtre</th>
+                <th>État</th>
+                @if (isAdmin)
+                {
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rule in Model)
+            {
+                <tr>
+                    <td>
+                        <strong>@rule.Name</strong>
+                        <div class="small text-muted">@rule.Description</div>
+                    </td>
+                    <td>@rule.RuleType</td>
+                    <td><span class="badge @SeverityBadge(rule.Severity)">@rule.Severity</span></td>
+                    <td>@(rule.ThresholdCount?.ToString() ?? "-")</td>
+                    <td>@(rule.TimeWindowMinutes is null ? "-" : rule.TimeWindowMinutes + " min")</td>
+                    <td>
+                        @if (rule.IsEnabled)
+                        {
+                            <span class="badge bg-success">Activée</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Désactivée</span>
+                        }
+                    </td>
+                    @if (isAdmin)
+                    {
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@rule.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <form asp-action="Toggle" asp-route-id="@rule.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    @(rule.IsEnabled ? "Désactiver" : "Activer")
+                                </button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,69 @@
+﻿@model TraceGuard.ViewModels.IncidentListViewModel
+@using TraceGuard.ViewModels
+@using TraceGuard.Models
+@{
+    ViewData["Title"] = "Incidents";
+}
+
+<h1 class="h3 mb-3">Incidents</h1>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form method="get" class="d-flex gap-2 mb-3">
+    <select name="status" class="form-select form-select-sm w-auto" aria-label="Filtrer par statut">
+        <option value="">Tous les statuts</option>
+        @foreach (var s in Enum.GetValues<IncidentStatus>())
+        {
+            <option value="@s" selected="@(Model.StatusFilter == s)">@IncidentStatusBadge.Label(s)</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-secondary">Filtrer</button>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-secondary">
+        Aucun incident. Ouvrez une alerte et cliquez sur « Créer un incident ».
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Créé le (UTC)</th>
+                    <th>Titre</th>
+                    <th>Gravité</th>
+                    <th>Statut</th>
+                    <th>Assigné à</th>
+                    <th>Alertes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr>
+                        <td>@i.Id</td>
+                        <td>@i.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@i.Title</td>
+                        <td><span class="badge @SeverityBadge.CssClass(i.Severity)">@i.Severity</span></td>
+                        <td><span class="badge @IncidentStatusBadge.CssClass(i.Status)">@IncidentStatusBadge.Label(i.Status)</span></td>
+                        <td>@(i.AssignedToName ?? "-")</td>
+                        <td>@i.AlertCount</td>
+                        <td><a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-secondary">Détails</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

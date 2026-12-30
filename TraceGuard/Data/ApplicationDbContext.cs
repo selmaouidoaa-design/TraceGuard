@@ -88,6 +88,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         // Les énumérations sont stockées en texte lisible ("High") plutôt qu'en nombre
         builder.Entity<DetectionRule>().Property(r => r.Severity).HasConversion<string>().HasMaxLength(20);
+        builder.Entity<DetectionRule>().Property(r => r.RuleType).HasConversion<string>().HasMaxLength(30);
         builder.Entity<Alert>().Property(a => a.Severity).HasConversion<string>().HasMaxLength(20);
         builder.Entity<Incident>().Property(i => i.Severity).HasConversion<string>().HasMaxLength(20);
         builder.Entity<Incident>().Property(i => i.Status).HasConversion<string>().HasMaxLength(20);

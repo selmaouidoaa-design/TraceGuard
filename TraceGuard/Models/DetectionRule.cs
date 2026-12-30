@@ -14,6 +14,8 @@ public class DetectionRule
 
     public Severity Severity { get; set; }
 
+    public DetectionRuleType RuleType { get; set; }
+
     public bool IsEnabled { get; set; } = true;
 
     // Paramètres des règles (ex. : 5 échecs en 10 minutes)

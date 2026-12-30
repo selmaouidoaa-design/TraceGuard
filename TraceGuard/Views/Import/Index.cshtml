@@ -1,0 +1,70 @@
+﻿@model TraceGuard.ViewModels.ImportViewModel
+@{
+    ViewData["Title"] = "Importer des logs";
+}
+
+<h1 class="h3 mb-3">Importer des logs</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Index" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="SourceName" class="form-label"></label>
+                <input asp-for="SourceName" class="form-control" />
+                <span asp-validation-for="SourceName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="File" class="form-label"></label>
+                <input asp-for="File" type="file" class="form-control" accept=".json,.csv" />
+                <span asp-validation-for="File" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Importer</button>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h6">Format attendu</h2>
+        <p class="small text-muted mb-1">Champs : <code>timestamp</code> et <code>eventType</code> (obligatoires), <code>sourceIp</code>, <code>userName</code>, <code>message</code> (facultatifs).</p>
+        <p class="small text-muted mb-0">Taille maximale : 5 Mo.</p>
+    </div>
+</div>
+
+@if (Model.Result is not null)
+{
+    <hr />
+    @if (Model.Result.FatalError is not null)
+    {
+        <div class="alert alert-danger">@Model.Result.FatalError</div>
+    }
+    else
+    {
+        <div class="alert @(Model.Result.Imported > 0 ? "alert-success" : "alert-warning")">
+            <strong>@Model.Result.Imported</strong> événement(s) importé(s),
+            <strong>@Model.Result.Rejected</strong> rejeté(s).
+            Ne rafraîchissez pas cette page : cela renverrait le fichier.
+        </div>
+
+        @if (Model.Result.Errors.Count > 0)
+        {
+            <h2 class="h6">Lignes rejetées</h2>
+            <ul class="small">
+                @foreach (var error in Model.Result.Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+            @if (Model.Result.Rejected > Model.Result.Errors.Count)
+            {
+                <p class="small text-muted">Seules les @Model.Result.Errors.Count premières erreurs sont affichées.</p>
+            }
+        }
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

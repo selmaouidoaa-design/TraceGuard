@@ -1,0 +1,60 @@
+﻿@model List<TraceGuard.ViewModels.AlertListItem>
+@using TraceGuard.ViewModels
+@{
+    ViewData["Title"] = "Alertes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Alertes</h1>
+    <form asp-action="Run" method="post">
+        <button type="submit" class="btn btn-primary">Lancer l'analyse</button>
+    </form>
+</div>
+
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-secondary">
+        Aucune alerte pour le moment. Importez des logs, puis cliquez sur « Lancer l'analyse ».
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date (UTC)</th>
+                    <th>Titre</th>
+                    <th>Règle</th>
+                    <th>Gravité</th>
+                    <th>Score</th>
+                    <th>Événements</th>
+                    <th>Incident</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.Id</td>
+                        <td>@a.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@a.Title</td>
+                        <td>@a.RuleName</td>
+                        <td><span class="badge @SeverityBadge.CssClass(a.Severity)">@a.Severity</span></td>
+                        <td>@a.RiskScore</td>
+                        <td>@a.EventCount</td>
+                        <td>@(a.IncidentId.HasValue ? "#" + a.IncidentId.Value : "-")</td>
+                        <td><a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Détails</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

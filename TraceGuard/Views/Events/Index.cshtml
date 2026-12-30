@@ -1,0 +1,118 @@
+﻿@model TraceGuard.ViewModels.EventListViewModel
+@{
+    ViewData["Title"] = "Événements";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Événements</h1>
+    <a asp-controller="Import" asp-action="Index" class="btn btn-outline-primary">Importer des logs</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label class="form-label" for="From">Du (UTC)</label>
+        <input type="date" id="From" name="From" class="form-control"
+               value="@(Model.Filter.From?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="To">Au (UTC)</label>
+        <input type="date" id="To" name="To" class="form-control"
+               value="@(Model.Filter.To?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="SourceId">Source</label>
+        <select id="SourceId" name="SourceId" class="form-select" asp-items="Model.Sources">
+            <option value="">Toutes</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="EventType">Type d'événement</label>
+        <select id="EventType" name="EventType" class="form-select" asp-items="Model.EventTypes">
+            <option value="">Tous</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="SourceIp">Adresse IP (début)</label>
+        <input type="text" id="SourceIp" name="SourceIp" class="form-control" maxlength="45"
+               value="@Model.Filter.SourceIp" placeholder="ex. 203.0." />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="UserName">Utilisateur</label>
+        <input type="text" id="UserName" name="UserName" class="form-control" maxlength="100"
+               value="@Model.Filter.UserName" />
+    </div>
+    <div class="col-md-6 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+    </div>
+</form>
+
+<p class="text-muted small">
+    @Model.TotalCount événement(s) trouvé(s). Les heures sont affichées en UTC.
+</p>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">Aucun événement ne correspond à ces critères.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Date (UTC)</th>
+                    <th>Source</th>
+                    <th>Type</th>
+                    <th>IP</th>
+                    <th>Utilisateur</th>
+                    <th>Message</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap">@item.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@item.SourceName</td>
+                        <td>@item.EventType</td>
+                        <td>@item.SourceIp</td>
+                        <td>@item.UserName</td>
+                        <td class="text-truncate" style="max-width: 320px">@item.Message</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Détails</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="d-flex justify-content-between align-items-center">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Index"
+                   asp-all-route-data="@Model.RouteData(Model.Page - 1)">Précédent</a>
+            }
+            else
+            {
+                <span></span>
+            }
+
+            <span class="small">Page @Model.Page sur @Model.TotalPages</span>
+
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Index"
+                   asp-all-route-data="@Model.RouteData(Model.Page + 1)">Suivant</a>
+            }
+            else
+            {
+                <span></span>
+            }
+        </nav>
+    }
+}

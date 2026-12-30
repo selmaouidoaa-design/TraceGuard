@@ -1,0 +1,132 @@
+﻿@model TraceGuard.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<h1 class="h3 mb-3">Tableau de bord</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Événements</div>
+                <div class="fs-3 fw-semibold">@Model.TotalEvents</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Alertes</div>
+                <div class="fs-3 fw-semibold">@Model.TotalAlerts</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Incidents non résolus</div>
+                <div class="fs-3 fw-semibold">@Model.OpenIncidents</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Alertes sans incident</div>
+                <div class="fs-3 fw-semibold">@Model.FreeAlerts</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">Alertes par gravité</h2>
+                <div style="position:relative;height:260px"><canvas id="chartSeverity"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">Incidents par statut</h2>
+                <div style="position:relative;height:260px"><canvas id="chartStatus"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">Événements par jour</h2>
+                <div style="position:relative;height:260px"><canvas id="chartDays"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">Top 5 des IP avec échecs de connexion</h2>
+                <div style="position:relative;height:260px"><canvas id="chartIps"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const noLegend = { legend: { display: false } };
+        const intAxis = { beginAtZero: true, ticks: { precision: 0 } };
+
+        new Chart(document.getElementById('chartSeverity'), {
+            type: 'doughnut',
+            data: {
+                labels: @Json.Serialize(Model.AlertsBySeverity.Select(p => p.Label)),
+                datasets: [{
+                    data: @Json.Serialize(Model.AlertsBySeverity.Select(p => p.Value)),
+                    backgroundColor: ['#6c757d', '#0dcaf0', '#ffc107', '#dc3545']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        new Chart(document.getElementById('chartStatus'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.IncidentsByStatus.Select(p => p.Label)),
+                datasets: [{
+                    data: @Json.Serialize(Model.IncidentsByStatus.Select(p => p.Value)),
+                    backgroundColor: ['#dc3545', '#0d6efd', '#198754']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: noLegend, scales: { y: intAxis } }
+        });
+
+        new Chart(document.getElementById('chartDays'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.EventsPerDay.Select(p => p.Label)),
+                datasets: [{
+                    data: @Json.Serialize(Model.EventsPerDay.Select(p => p.Value)),
+                    backgroundColor: '#0d6efd'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: noLegend, scales: { y: intAxis } }
+        });
+
+        new Chart(document.getElementById('chartIps'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.TopFailedIps.Select(p => p.Label)),
+                datasets: [{
+                    data: @Json.Serialize(Model.TopFailedIps.Select(p => p.Value)),
+                    backgroundColor: '#dc3545'
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: noLegend, scales: { x: intAxis } }
+        });
+    </script>
+}

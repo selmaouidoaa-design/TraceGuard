@@ -1,14 +1,21 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using TraceGuard.Data;
 using TraceGuard.Models;
+using TraceGuard.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Base de données (bloc A) ----------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Chaîne de connexion 'DefaultConnection' introuvable.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
+// ---------- Identity (bloc A) ----------
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 8;
@@ -20,12 +27,29 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// ---------- Services applicatifs (bloc E) ----------
+builder.Services.AddScoped<LogImportService>();
+builder.Services.AddScoped<DetectionService>();
+
+// ---------- MVC (bloc C) ----------
+builder.Services.AddControllersWithViews(options =>
+{
+    // Sécurité par défaut : toute page exige un utilisateur connecté
+    var policy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ---------- Données de départ : rôles et premier administrateur (bloc C) ----------
+using (var scope = app.Services.CreateScope())
+{
+    await DbInitializer.SeedAsync(scope.ServiceProvider, app.Configuration);
+}
+
+// ---------- Pipeline HTTP : l'ordre compte ----------
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -35,8 +59,9 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
+
+app.UseAuthentication();   // qui es-tu ?
+app.UseAuthorization();    // as-tu le droit ?
 
 app.MapControllerRoute(
     name: "default",

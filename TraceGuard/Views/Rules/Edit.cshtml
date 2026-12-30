@@ -1,0 +1,58 @@
+﻿@model TraceGuard.ViewModels.EditRuleViewModel
+@{
+    ViewData["Title"] = "Modifier la règle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1 class="h3 mb-1">Modifier la règle</h1>
+        <p class="text-muted">Type : <strong>@Model.RuleTypeLabel</strong> (non modifiable)</p>
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Severity" class="form-label"></label>
+                <select asp-for="Severity" asp-items="Html.GetEnumSelectList<TraceGuard.Models.Severity>()" class="form-select"></select>
+            </div>
+
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="ThresholdCount" class="form-label"></label>
+                    <input asp-for="ThresholdCount" class="form-control" />
+                    <span asp-validation-for="ThresholdCount" class="text-danger"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="TimeWindowMinutes" class="form-label"></label>
+                    <input asp-for="TimeWindowMinutes" class="form-control" />
+                    <span asp-validation-for="TimeWindowMinutes" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsEnabled" class="form-check-input" />
+                <label asp-for="IsEnabled" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-link">Annuler</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,216 @@
+﻿@model TraceGuard.ViewModels.IncidentDetailsViewModel
+@using TraceGuard.ViewModels
+@using TraceGuard.Models
+@{
+    ViewData["Title"] = "Incident #" + Model.Id;
+}
+
+<p><a asp-action="Index">&larr; Retour aux incidents</a></p>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<h1 class="h3">@Model.Title</h1>
+<p>
+    <span class="badge @IncidentStatusBadge.CssClass(Model.Status)">@IncidentStatusBadge.Label(Model.Status)</span>
+    <span class="badge @SeverityBadge.CssClass(Model.Severity)">@Model.Severity</span>
+</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+
+    <dt class="col-sm-3">Créé le (UTC)</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+
+    <dt class="col-sm-3">Dernière modification (UTC)</dt>
+    <dd class="col-sm-9">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm:ss") : "-")</dd>
+
+    <dt class="col-sm-3">Assigné à</dt>
+    <dd class="col-sm-9">@(Model.AssignedToName ?? "Personne")</dd>
+</dl>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <form asp-action="ChangeStatus" method="post" class="d-flex gap-2 align-items-end">
+            <input type="hidden" name="incidentId" value="@Model.Id" />
+            <div class="flex-grow-1">
+                <label for="status" class="form-label">Statut</label>
+                <select id="status" name="status" class="form-select">
+                    @foreach (var s in Enum.GetValues<IncidentStatus>())
+                    {
+                        <option value="@s" selected="@(s == Model.Status)">@IncidentStatusBadge.Label(s)</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Changer</button>
+        </form>
+    </div>
+    <div class="col-md-6">
+        <form asp-action="Assign" method="post" class="d-flex gap-2 align-items-end">
+            <input type="hidden" name="incidentId" value="@Model.Id" />
+            <div class="flex-grow-1">
+                <label for="assignedToId" class="form-label">Assigner à</label>
+                <select id="assignedToId" name="assignedToId" class="form-select">
+                    <option value="">Personne</option>
+                    @foreach (var u in Model.Users)
+                    {
+                        <option value="@u.Id" selected="@(u.Id == Model.AssignedToId)">@u.Label</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Assigner</button>
+        </form>
+    </div>
+</div>
+
+<h2 class="h5">Alertes (@Model.Alerts.Count)</h2>
+
+@if (Model.Alerts.Count == 0)
+{
+    <div class="alert alert-secondary">Aucune alerte dans cet incident.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date (UTC)</th>
+                    <th>Titre</th>
+                    <th>Gravité</th>
+                    <th>Score</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Alerts)
+                {
+                    <tr>
+                        <td>@a.Id</td>
+                        <td>@a.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td><a asp-controller="Alerts" asp-action="Details" asp-route-id="@a.Id">@a.Title</a></td>
+                        <td><span class="badge @SeverityBadge.CssClass(a.Severity)">@a.Severity</span></td>
+                        <td>@a.RiskScore</td>
+                        <td>
+                            <form asp-action="DetachAlert" method="post" class="d-inline">
+                                <input type="hidden" name="incidentId" value="@Model.Id" />
+                                <input type="hidden" name="alertId" value="@a.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Retirer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.AvailableAlerts.Count > 0)
+{
+    <form asp-action="AttachAlert" method="post" class="d-flex gap-2 mb-4">
+        <input type="hidden" name="incidentId" value="@Model.Id" />
+        <select name="alertId" class="form-select w-auto" aria-label="Alerte à ajouter">
+            @foreach (var a in Model.AvailableAlerts)
+            {
+                <option value="@a.Id">#@a.Id - @a.Title (@a.Severity, @a.RiskScore)</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Ajouter l'alerte</button>
+    </form>
+}
+
+<h2 class="h5">Événements des alertes (@Model.AlertEvents.Count)</h2>
+
+@if (Model.AlertEvents.Count == 0)
+{
+    <div class="alert alert-secondary">Aucun événement via les alertes.</div>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date (UTC)</th>
+                    <th>Type</th>
+                    <th>IP source</th>
+                    <th>Utilisateur</th>
+                    <th>Source</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.AlertEvents)
+                {
+                    <tr>
+                        <td>@e.Id</td>
+                        <td>@e.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@e.EventType</td>
+                        <td>@e.SourceIp</td>
+                        <td>@e.UserName</td>
+                        <td>@e.SourceName</td>
+                        <td>@e.Message</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5">Événements ajoutés à la main (@Model.DirectEvents.Count)</h2>
+
+@if (Model.DirectEvents.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date (UTC)</th>
+                    <th>Type</th>
+                    <th>IP source</th>
+                    <th>Utilisateur</th>
+                    <th>Source</th>
+                    <th>Message</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.DirectEvents)
+                {
+                    <tr>
+                        <td>@e.Id</td>
+                        <td>@e.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@e.EventType</td>
+                        <td>@e.SourceIp</td>
+                        <td>@e.UserName</td>
+                        <td>@e.SourceName</td>
+                        <td>@e.Message</td>
+                        <td>
+                            <form asp-action="RemoveEvent" method="post" class="d-inline">
+                                <input type="hidden" name="incidentId" value="@Model.Id" />
+                                <input type="hidden" name="eventId" value="@e.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Retirer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<form asp-action="AddEvent" method="post" class="d-flex gap-2 mt-2">
+    <input type="hidden" name="incidentId" value="@Model.Id" />
+    <input type="number" name="eventId" min="1" required class="form-control w-auto" placeholder="ID de l'événement" aria-label="ID de l'événement" />
+    <button type="submit" class="btn btn-outline-primary">Ajouter l'événement</button>
+</form>
