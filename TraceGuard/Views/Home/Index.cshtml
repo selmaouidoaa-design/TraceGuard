@@ -1,8 +1,84 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mb-4">
+    <h1 class="display-5">TraceGuard</h1>
+    <p class="text-muted">Centralisation des logs, détection des comportements suspects et gestion des incidents.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <a asp-controller="Dashboard" asp-action="Index" class="text-decoration-none">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Tableau de bord</h5>
+                    <p class="card-text text-muted">Compteurs et graphiques : alertes, incidents, événements par jour, IP les plus actives.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Events" asp-action="Index" class="text-decoration-none">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Événements</h5>
+                    <p class="card-text text-muted">Consulter et filtrer les événements de sécurité importés.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Import" asp-action="Index" class="text-decoration-none">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Importer des logs</h5>
+                    <p class="card-text text-muted">Charger un fichier JSON ou CSV et l'associer à une source.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Rules" asp-action="Index" class="text-decoration-none">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Règles de détection</h5>
+                    <p class="card-text text-muted">Configurer le seuil, la fenêtre et la gravité, puis lancer l'analyse.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Alerts" asp-action="Index" class="text-decoration-none">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Alertes</h5>
+                    <p class="card-text text-muted">Alertes générées, avec score de risque et événements liés.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Incidents" asp-action="Index" class="text-decoration-none">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Incidents</h5>
+                    <p class="card-text text-muted">Regrouper des alertes, assigner un analyste et suivre le statut.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    @if (User.IsInRole("Administrateur"))
+    {
+        <div class="col-md-4">
+            <a asp-controller="Users" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Utilisateurs</h5>
+                        <p class="card-text text-muted">Gérer les comptes et leurs rôles (administrateur uniquement).</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
 </div>
