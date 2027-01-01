@@ -1,0 +1,31 @@
+﻿@model List<TraceGuard.Controllers.MyIncidentItem>
+@{
+    ViewData["Title"] = "Mes incidents";
+}
+
+<h2>Mes incidents</h2>
+<p class="text-muted">Incidents qui vous sont assignés et qui ne sont pas encore résolus.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">Aucun incident ne vous est assigné.</div>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr><th>Incident</th><th>Statut</th><th>Alertes</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td>#@i.Id</td>
+                    <td>@i.Status</td>
+                    <td>@i.AlertCount</td>
+                    <td><a asp-controller="Incidents" asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary">Ouvrir</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

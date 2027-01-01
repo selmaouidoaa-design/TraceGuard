@@ -1,4 +1,16 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject TraceGuard.Data.ApplicationDbContext LayoutDb
+@{
+    var assignedCount = 0;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        assignedCount = await LayoutDb.Incidents.CountAsync(i =>
+            i.AssignedToId == uid && i.Status != TraceGuard.Models.IncidentStatus.Resolved);
+    }
+}S
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -41,6 +53,15 @@
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Incidents" asp-action="Index">Incidents</a></li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Import" asp-action="Index">Importer des logs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="MyIncidents" asp-action="Index">
+                                    Mes incidents
+                                    @if (assignedCount > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-danger">@assignedCount</span>
+                                    }
+                                </a>
                             </li>
                         }
                         @if (User.IsInRole(TraceGuard.Models.AppRoles.Administrator))
